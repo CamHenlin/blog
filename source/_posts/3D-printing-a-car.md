@@ -2,6 +2,7 @@
 title: 3D printing a car
 date: 2021-02-03 22:36:54
 tags:
+    - cars
 ---
 Okay, well, maybe just a car body.
 

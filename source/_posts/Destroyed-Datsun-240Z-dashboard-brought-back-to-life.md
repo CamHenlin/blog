@@ -2,6 +2,7 @@
 title: Destroyed Datsun 240Z dashboard brought back to life
 date: 2020-11-30 14:57:37
 tags:
+    - Datsun
 ---
 # Repairing and flocking a dashboard (specifically, a Destroyed Datsun 240Z dashboard brought back to life) #
 If you're a person who's in to old cars, you've probably experienced cracked or damaged dashboards. This is huge in the Datsun community where people commonly pay $1,000+ for NOS or remanufactured dashboards, or go with a simple dash cap for nearly $200 (see [here](https://amzn.to/3omPX7Z) for an example.) None of these options are very good.

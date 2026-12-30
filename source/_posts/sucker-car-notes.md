@@ -2,6 +2,7 @@
 title: sucker / fan car notes
 date: 2021-02-03 22:37:14
 tags:
+    - cars
 ---
 So you want to build a sucker or fan car.
 

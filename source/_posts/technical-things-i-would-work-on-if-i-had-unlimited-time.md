@@ -2,6 +2,12 @@
 title: Technical idea - Making old Macs more useful
 date: 2021-02-11 10:58:57
 tags:
+    - retro68
+    - nuklear
+    - coprocessorjs
+    - macintosh
+    - retro
+    - dev
 ---
 
 If I had unlimited time on my hands I would work on software to make old computers more useful.

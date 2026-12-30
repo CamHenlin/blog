@@ -1,7 +1,8 @@
 ---
 title: turbo miata parts list
 date: 2021-02-04 23:09:26
-tags:
+tags: 
+    - cars, miata, turbo
 ---
 
 here is my budget turbo miata parts formula.
