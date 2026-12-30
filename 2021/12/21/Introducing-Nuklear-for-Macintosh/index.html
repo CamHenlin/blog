@@ -54,9 +54,7 @@ For some background, I am relatively new to Mac programming but experienced with
 
 
 
-<meta name="generator" content="Hexo 5.2.0"><link rel="alternate" href="/atom.xml" title="cam henlin's blog" type="application/atom+xml">
-<link rel="alternate" href="/rss2.xml" title="cam henlin's blog" type="application/rss+xml">
-</head>
+<meta name="generator" content="Hexo 5.2.0"></head>
 
  <body>  
   <nav id="main-nav" class="navbar navbar-inverse navbar-fixed-top" role="navigation">
@@ -156,12 +154,13 @@ For some background, I am relatively new to Mac programming but experienced with
 <ul>
 <li>All nuklear floating point math has been modified to be integer-based math. This was likely our single biggest performance increase as the 68000 processor does not have a floating point unit.</li>
 <li>Some UTF8 support has been removed (Macintosh doesn’t support it anyways!)</li>
+<li>All nuklear color support has been removed and replaced with direct references to QuickDraw patterns</li>
 <li>The QuickDraw graphics layer has been optimized to draw as little as necessary. We’re doing two things here: Between nuklear draw runs, we only draw commands that are changed from one run to the next. This results in us avoiding full window redraws when we are typing for example. The other thing we’re doing is only copying over the bits of the screen that are changed during our double buffering operations.</li>
 </ul>
 <p>After optimization, the UI performance is close to excellent. I was able to come to approximately 10x performance improvement from base Nuklear with these changes which was necessary to work well on an 8MHz Macintosh. Performance gains were quantified and verified using <a href="/2021/12/21/Profiling-your-Retro68-application/index.html">this strategy for profiling Retro68 applications</a>. Using the default system font and standard drawing routines I think also gives things a very “Mac-like” feel.</p>
 <p>I have the <a target="_blank" rel="noopener" href="https://github.com/CamHenlin/nuklear-quickdraw">https://github.com/CamHenlin/nuklear-quickdraw</a> up with a small example application ready to build against – the repo README file outlines the necessary steps to get started on your own changes and my other post (here)[] should help get you up and running with a development workflow. You can start developing your own Nuklear-based Macintosh application using this repo as a base today.</p>
 <h2 id="Demo"><a href="#Demo" class="headerlink" title="Demo"></a>Demo</h2><div class="pcejs pcejs-container">
-  <div class="pcejs pcejs-loading-status">Downloading...</div>
+  <div class="pcejs pcejs-loading-status">Downloading nuklear demo...</div>
   <div class="pcejs-border">
     <canvas class="pcejs pcejs-canvas" oncontextmenu="event.preventDefault()"></canvas>
   </div>
@@ -197,10 +196,10 @@ For some background, I am relatively new to Mac programming but experienced with
 </script>
 
 <h2 id="That’s-great-but-what-can-we-do-with-Nuklear"><a href="#That’s-great-but-what-can-we-do-with-Nuklear" class="headerlink" title="That’s great, but what can we do with Nuklear?"></a>That’s great, but what can we do with Nuklear?</h2><p>Using the project skeleton at <a target="_blank" rel="noopener" href="https://github.com/CamHenlin/nuklear-quickdraw">https://github.com/CamHenlin/nuklear-quickdraw</a> and <a href="/2021/12/03/a-simplified-guide-to-development-using-retro68-and-pce-macplus/index.html">my Retro68 getting started guide</a>, you can use Nuklear to develop GUI-based Macintosh apps with relative ease.</p>
-<p>Everything that applies to some of the Nuklear documentation that you find online should work here:</p>
+<p>Everything that applies to the Nuklear documentation that you find online should work here – if it doesn’t there’s likely a bug in my modified version:</p>
 <ul>
 <li><a target="_blank" rel="noopener" href="https://immediate-mode-ui.github.io/Nuklear/doc/index.html">https://immediate-mode-ui.github.io/Nuklear/doc/index.html</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.thecodingfox.com/nuklear-usage-guide-lwjgl">https://www.thecodingfox.com/nuklear-usage-guide-lwjgl</a> – this is a really good one</li>
+<li><a target="_blank" rel="noopener" href="https://www.thecodingfox.com/nuklear-usage-guide-lwjgl">https://www.thecodingfox.com/nuklear-usage-guide-lwjgl</a> – this is a really good one, my go to</li>
 <li><a target="_blank" rel="noopener" href="https://dexp.in/articles/nuklear-intro/">https://dexp.in/articles/nuklear-intro/</a></li>
 <li><a target="_blank" rel="noopener" href="https://wiki.orx-project.org/en/tutorials/ui/nuklear">https://wiki.orx-project.org/en/tutorials/ui/nuklear</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=PL3-G4vZDng04veWuMASV708VAnSKgV8PK">https://www.youtube.com/playlist?list=PL3-G4vZDng04veWuMASV708VAnSKgV8PK</a></li>
@@ -299,6 +298,14 @@ For some background, I am relatively new to Mac programming but experienced with
     
 
 	<!-- tags -->
+	
+	<div class="meta-widget">
+	<a data-toggle="collapse" data-target="#tags"><i class="fa fa-tags"></i></a>		  
+    <ul id="tags" class="tag_box list-unstyled collapse in">	  
+	    
+  <li><a href="/tags/macintosh/">macintosh<span>9</span></a></li> <li><a href="/tags/retro/">retro<span>14</span></a></li> <li><a href="/tags/retro68/">retro68<span>8</span></a></li> <li><a href="/tags/dev/">dev<span>10</span></a></li> <li><a href="/tags/pce-mac-plus/">pce-mac-plus<span>5</span></a></li> <li><a href="/tags/nuklear/">nuklear<span>5</span></a></li>
+    </ul>
+	</div>
 		
 
 	<!-- toc -->
@@ -354,7 +361,7 @@ var disqus_shortname = 'henlin-net';
   <div class="container-narrow">
   <footer> <p>
   
-  &copy; 2023 cameron henlin's Blog
+  &copy; 2026 cameron henlin's Blog
   
 </p>
  </footer>

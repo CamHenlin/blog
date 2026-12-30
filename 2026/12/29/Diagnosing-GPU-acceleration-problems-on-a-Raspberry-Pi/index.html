@@ -1,0 +1,511 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="pragma" content="no-cache">
+  <meta http-equiv="cache-control" content="no-cache">
+  <meta http-equiv="expires" content="0">
+  
+  <title>Diagnosing GPU acceleration problems on a Raspberry Pi: a practical troubleshooting guide | cam henlin&#39;s blog</title>
+  <meta name="author" content="cameron henlin">
+  
+  <meta name="description" content="I recently put together a retro gaming computer for my kids using a 4 GB Raspberry Pi 5 and ran into the same surprising symptom with two very differe">
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+  <meta property="og:title" content="Diagnosing GPU acceleration problems on a Raspberry Pi: a practical troubleshooting guide"/>
+  <meta property="og:site_name" content="cam henlin&#39;s blog"/>
+
+  
+    <meta property="og:image" content=""/>
+  
+
+  
+  
+    <link href="/favicon.png" rel="icon">
+  
+  
+  <link rel="stylesheet" href="/css/bootstrap.min.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/font-awesome.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/style.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/responsive.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/highlight.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/google-fonts.css" media="screen" type="text/css">
+  <!--[if lt IE 9]><script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script><![endif]-->
+
+  <script src="/js/jquery-2.0.3.min.js"></script>
+
+  <!-- analytics -->
+  
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4GS3GPZ8RZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-4GS3GPZ8RZ');
+</script>
+
+
+
+
+
+
+<meta name="generator" content="Hexo 5.2.0"></head>
+
+ <body>  
+  <nav id="main-nav" class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+    <div class="container">
+      <button type="button" class="navbar-header navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+		<span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+	  <a class="navbar-brand" href="/">cam henlin&#39;s blog</a>
+      <div class="collapse navbar-collapse nav-menu">
+		<ul class="nav navbar-nav">
+		  
+		  <li>
+			<a href="/tags" title="All the tags.">
+			  <i class=""></i>Tags
+			</a>
+		  </li>
+		  
+		  <li>
+			<a href="/about" title="About me.">
+			  <i class=""></i>About
+			</a>
+		  </li>
+		  
+		</ul>
+      </div>
+    </div> <!-- container -->
+</nav>
+<div class="clearfix"></div>
+
+  <div class="container">
+  	<div class="content">
+    	 
+
+
+	
+		<div class="page-header">
+			<h1> Diagnosing GPU acceleration problems on a Raspberry Pi: a practical troubleshooting guide</h1>
+		</div>
+	
+
+
+
+<div class="row post">
+	<!-- cols -->
+	
+	<div id="top_meta"></div>
+	<div class="col-md-9">
+	
+
+		<!-- content -->
+		<div class="entry">
+			<div class="mypage">
+			
+
+			<p>I recently put together a retro gaming computer for my kids using a 4 GB Raspberry Pi 5 and ran into the same surprising symptom with two very different games: they were much slower than I expected.</p>
+<p>Morrowind running under OpenMW was struggling to reach 10 FPS outdoors. EarthSiege 2 running under the modern HERCULAN engine was even more frustrating, at times becoming borderline unplayable. Both engines were running natively on ARM64, so I initially assumed I was hitting the limits of the Pi’s GPU or processor.</p>
+<p>In both cases, I was looking in the wrong place. The critical question was whether the games were actually using the GPU at all.</p>
+<p>This guide collects the troubleshooting steps I found useful, with a focus on Raspberry Pi 5, Mesa, and Linux desktop games. Much of the approach also applies to other systems with open-source Mesa drivers. It isn’t a list of settings to enable all at once. The goal is to identify the failing part of the graphics stack and make the smallest application-specific change necessary.</p>
+<p>For reference, my Pi was using 64-bit Raspberry Pi OS (Debian 13 / Trixie generation), a Wayland desktop with XWayland available, Mesa 26.2.8, and the VideoCore VII GPU. V3D reported OpenGL 3.1 and GLSL 1.40 through EGL. These are observations from that particular installation, not universal limits of every current or future Pi 5 driver.</p>
+<h2 id="A-quick-troubleshooting-map"><a href="#A-quick-troubleshooting-map" class="headerlink" title="A quick troubleshooting map"></a>A quick troubleshooting map</h2><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First thing to investigate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host utilities report LLVMpipe</td>
+<td>System graphics driver or display-session initialization</td>
+</tr>
+<tr>
+<td>Host reports V3D, game reports LLVMpipe</td>
+<td>The application’s actual rendering context, runtime and permissions</td>
+</tr>
+<tr>
+<td>Flatpak only has problems on Wayland</td>
+<td>Try the appropriate X11 backend with XWayland available</td>
+</tr>
+<tr>
+<td>Game requires a higher GL or GLSL version</td>
+<td>API compatibility; consider a scoped version-override test</td>
+</tr>
+<tr>
+<td>A Vulkan or Zink test works but the game is slow</td>
+<td>Confirm which Vulkan device and renderer the game actually uses</td>
+</tr>
+<tr>
+<td>V3D initialization fails with an ioctl error</td>
+<td>Inspect DRM device selection and native driver initialization</td>
+</tr>
+<tr>
+<td>GPU acceleration is confirmed but FPS is low</td>
+<td>Benchmark resolution, CPU load, power and thermals</td>
+</tr>
+</tbody></table>
+<p>The distinction matters because forcing a GPU driver, forcing a windowing backend, and overriding an OpenGL version solve different classes of problems. None of these workarounds is universally appropriate.</p>
+<h2 id="1-Establish-whether-the-host-GPU-works"><a href="#1-Establish-whether-the-host-GPU-works" class="headerlink" title="1. Establish whether the host GPU works"></a>1. Establish whether the host GPU works</h2><p>From a terminal in the graphical desktop session:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">sudo apt install -y mesa-utils vulkan-tools</span><br><span class="line"></span><br><span class="line">uname -m</span><br><span class="line">glxinfo -B</span><br><span class="line">eglinfo -B</span><br><span class="line">vulkaninfo --summary</span><br></pre></td></tr></table></figure>
+
+<p>The first three graphics tools tell you about different paths: GLX, EGL, and Vulkan, respectively. A successful GLX test does not necessarily imply that a game using EGL or Vulkan will work. In an EGL report there may also be multiple devices, including both hardware and software drivers.</p>
+<table>
+<thead>
+<tr>
+<th>Renderer or device name</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>V3D / Broadcom VideoCore</td>
+<td>Native Pi OpenGL hardware renderer</td>
+</tr>
+<tr>
+<td>V3D via V3DV</td>
+<td>Pi Vulkan hardware renderer</td>
+</tr>
+<tr>
+<td>Zink on V3D</td>
+<td>OpenGL translated to hardware Vulkan</td>
+</tr>
+<tr>
+<td>llvmpipe / softpipe</td>
+<td>CPU-based software rendering</td>
+</tr>
+<tr>
+<td>Lavapipe or software Vulkan device (often reported as llvmpipe)</td>
+<td>CPU-based Vulkan rendering</td>
+</tr>
+</tbody></table>
+<p>Even <code>direct rendering: Yes</code> is insufficient by itself; software renderers can also be used in a direct-rendering context. Look at the renderer and device names.</p>
+<p>If working over SSH, use the terminal inside the existing graphical session for display-dependent tests, or provide its appropriate display credentials. SSH-only sessions may not have access to an X11 or Wayland display. VNC can be useful for configuration, but disconnect it when benchmarking locally.</p>
+<h2 id="2-Check-the-game-not-just-a-graphics-test"><a href="#2-Check-the-game-not-just-a-graphics-test" class="headerlink" title="2. Check the game, not just a graphics test"></a>2. Check the <em>game</em>, not just a graphics test</h2><p>Look for the application’s rendering information in its log, debug overlay or terminal output. If you have source code access, log the active OpenGL context’s <code>GL_VENDOR</code>, <code>GL_RENDERER</code>, <code>GL_VERSION</code> and <code>GL_SHADING_LANGUAGE_VERSION</code> strings after creating the context.</p>
+<p>For a running application, Linux also gives you a few useful clues:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">pid=$(pgrep -n -x Herculan) <span class="comment"># Substitute the game&#x27;s process name</span></span><br><span class="line"></span><br><span class="line">top -H -p <span class="string">&quot;<span class="variable">$pid</span>&quot;</span></span><br><span class="line"></span><br><span class="line">grep -Ei <span class="string">&#x27;mesa|gallium|dri|vulkan|libGL|libEGL|LLVM&#x27;</span> \</span><br><span class="line">  <span class="string">&quot;/proc/<span class="variable">$pid</span>/maps&quot;</span> | awk <span class="string">&#x27;&#123;print $NF&#125;&#x27;</span> | sort -u</span><br></pre></td></tr></table></figure>
+
+<p>Heavily utilized LLVMpipe worker threads are a good indication that software rendering is involved. Loading a library called LLVM, however, does not prove that the application is rendering in software. Modern Mesa packages can combine several graphics drivers into shared libraries, so filenames alone are not definitive either.</p>
+<p>Watch the GPU utilization if a system monitor provides it. Combine that information with the renderer reported by the game and actual FPS wherever possible.</p>
+<h2 id="3-Investigate-Flatpak-specific-failures"><a href="#3-Investigate-Flatpak-specific-failures" class="headerlink" title="3. Investigate Flatpak-specific failures"></a>3. Investigate Flatpak-specific failures</h2><p>If the host works but a Flatpak does not, inspect its runtime and permissions:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">app=org.openmw.OpenMW <span class="comment"># Substitute the appropriate Flatpak ID</span></span><br><span class="line"></span><br><span class="line">flatpak info --show-permissions <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br><span class="line">flatpak info <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br><span class="line">flatpak list --runtime</span><br><span class="line">flatpak run --<span class="built_in">command</span>=sh <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>Inside the sandbox:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">ls -l /dev/dri</span><br><span class="line"><span class="built_in">test</span> -r /dev/dri/renderD128 &amp;&amp; <span class="built_in">echo</span> readable</span><br><span class="line"><span class="built_in">test</span> -w /dev/dri/renderD128 &amp;&amp; <span class="built_in">echo</span> writable</span><br><span class="line">env | grep -Ei <span class="string">&#x27;mesa|libgl|gallium|egl|vulkan&#x27;</span></span><br><span class="line"><span class="built_in">exit</span></span><br></pre></td></tr></table></figure>
+
+<p>Check the actual device names on your machine. Flatpak uses its own runtime graphics libraries, so having a working host Mesa installation does not guarantee that the runtime works identically.</p>
+<p>If genuinely missing GPU permissions, try a one-time launch with <code>flatpak run --device=dri &quot;$app&quot;</code>. Update the Flatpak and its runtimes with <code>flatpak update</code> if appropriate. Do not give every app unrestricted device or filesystem access just to troubleshoot one game.</p>
+<p>Look for accidental software-rendering environment variables such as <code>LIBGL_ALWAYS_SOFTWARE=1</code>.</p>
+<h2 id="4-Test-the-windowing-backend"><a href="#4-Test-the-windowing-backend" class="headerlink" title="4. Test the windowing backend"></a>4. Test the windowing backend</h2><p>Determine whether the application actually uses SDL, GLFW, Qt or another toolkit. Environment variables specific to one toolkit may do nothing for another.</p>
+<p>For an SDL game, try native Wayland and X11 separately where supported:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SDL_VIDEODRIVER=x11 ./game</span><br></pre></td></tr></table></figure>
+
+<p>For an SDL Flatpak running on a Wayland desktop with XWayland available:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">flatpak run --socket=x11 --nosocket=wayland \</span><br><span class="line">  --env=SDL_VIDEODRIVER=x11 <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>This is the OpenMW solution, not a universal requirement to use X11. For GLFW games, investigate the platform selection supported by the project’s GLFW version and build rather than setting SDL variables.</p>
+<p>An application-specific Flatpak override can make a successful experiment persistent. For example, after testing the SDL X11 workaround:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">flatpak override --user --socket=x11 --nosocket=wayland \</span><br><span class="line">  --env=SDL_VIDEODRIVER=x11 <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>Use <code>flatpak override --user --show &quot;$app&quot;</code> to review existing user overrides. If you decide to reset all application-specific user overrides, remember that doing so will also remove other settings such as custom filesystem permissions; record them first. Be aware that granting X11 access reduces some of the isolation provided by native Wayland. Only apply it to applications you trust.</p>
+<h2 id="5-Check-OpenGL-and-shader-requirements"><a href="#5-Check-OpenGL-and-shader-requirements" class="headerlink" title="5. Check OpenGL and shader requirements"></a>5. Check OpenGL and shader requirements</h2><p>If the graphics hardware appears healthy but the game fails to create a context or falls back to software, compare the project’s minimum OpenGL version and shader declarations with the versions advertised by V3D.</p>
+<p>Some software requests a newer version than the features it actually uses. Mesa’s version overrides can be useful as a narrowly scoped experiment. For a native OpenGL 3.3 application:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MESA_GL_VERSION_OVERRIDE=3.3 \</span><br><span class="line">MESA_GLSL_VERSION_OVERRIDE=330 \</span><br><span class="line">./game</span><br></pre></td></tr></table></figure>
+
+<p>For a Flatpak, pass the variables inside the sandbox:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">flatpak run --env=MESA_GL_VERSION_OVERRIDE=3.3 \</span><br><span class="line">  --env=MESA_GLSL_VERSION_OVERRIDE=330 <span class="string">&quot;<span class="variable">$app</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>The second example is a general diagnostic option, not the fix that worked for OpenMW. Don’t apply either command without checking what the game requires. A game that genuinely needs unavailable features must use a supported renderer, a compatible engine version, or a proper port to the available API.</p>
+<h2 id="6-Consider-Zink-if-native-OpenGL-is-not-sufficient"><a href="#6-Consider-Zink-if-native-OpenGL-is-not-sufficient" class="headerlink" title="6. Consider Zink if native OpenGL is not sufficient"></a>6. Consider Zink if native OpenGL is not sufficient</h2><p>Zink can run OpenGL through Vulkan. It is a useful alternative to try when the game’s requirements exceed the normal V3D OpenGL path, assuming the Vulkan driver has the needed capabilities.</p>
+<p>First verify Vulkan and then test Zink:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">vulkaninfo --summary</span><br><span class="line">MESA_LOADER_DRIVER_OVERRIDE=zink glxinfo -B</span><br></pre></td></tr></table></figure>
+
+<p>If the system has multiple Vulkan implementations, identify the installed Broadcom driver manifest:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ls /usr/share/vulkan/icd.d/</span><br></pre></td></tr></table></figure>
+
+<p>On my system it was named <code>broadcom_icd.json</code>. A one-time test can explicitly select that manifest:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">VK_DRIVER_FILES=/usr/share/vulkan/icd.d/broadcom_icd.json \</span><br><span class="line">  MESA_LOADER_DRIVER_OVERRIDE=zink glxinfo -B</span><br></pre></td></tr></table></figure>
+
+<p>Use the installed filename on your machine. The same variables can be applied to a native game, or passed into a Flatpak if it has its own matching Vulkan runtime and manifest (host filesystem paths do not necessarily exist inside the sandbox).</p>
+<p>However, Zink successfully detecting the hardware during a GLX test did <strong>not</strong> prove that HERCULAN was using it. Forcing Zink through <code>GALLIUM_DRIVER=zink</code> also caused crashes in my tests. The simpler native Mesa version-override approach worked much better for that engine.</p>
+<h2 id="7-Trace-difficult-device-initialization-failures"><a href="#7-Trace-difficult-device-initialization-failures" class="headerlink" title="7. Trace difficult device initialization failures"></a>7. Trace difficult device initialization failures</h2><p>When a specific driver initialization error persists, use <code>strace</code> rather than trying increasingly random environment variables:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">sudo apt install -y strace</span><br><span class="line"></span><br><span class="line">ls -l /dev/dri/</span><br><span class="line">ls -l /dev/dri/by-path/</span><br><span class="line">id</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> d <span class="keyword">in</span> /sys/class/drm/card*/device/driver \</span><br><span class="line">         /sys/class/drm/renderD*/device/driver; <span class="keyword">do</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$d</span> -&gt; <span class="subst">$(readlink -f <span class="string">&quot;<span class="variable">$d</span>&quot;</span>)</span>&quot;</span></span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></table></figure>
+
+<p>For a native game, trace the launch:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">strace -f -yy -e trace=openat,ioctl \</span><br><span class="line">  -o /tmp/game-trace.log ./game</span><br><span class="line"></span><br><span class="line">grep -E <span class="string">&#x27;/dev/dri|DRM_IOCTL&#x27;</span> /tmp/game-trace.log | tail -80</span><br></pre></td></tr></table></figure>
+
+<p>This can reveal whether the application opened a GPU device, lacked permission, or issued an inappropriate request against the display controller. Device numbers can vary across boots and platforms. Do not hard-code them into system configuration or change their permissions indiscriminately.</p>
+<p>On my Pi, for example, the device mappings were:</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Kernel driver</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/dev/dri/card0</td>
+<td>v3d (3D GPU)</td>
+</tr>
+<tr>
+<td>/dev/dri/card1</td>
+<td>vc4-drm (display controller)</td>
+</tr>
+<tr>
+<td>/dev/dri/renderD128</td>
+<td>v3d (render node)</td>
+</tr>
+</tbody></table>
+<p>When I forced both <code>MESA_LOADER_DRIVER_OVERRIDE=v3d</code> and <code>GALLIUM_DRIVER=v3d</code> in HERCULAN, Mesa reported:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MESA: error: Couldn&#x27;t get V3D core IDENT0: Invalid argument</span><br><span class="line">MESA-EGL: warning: egl: failed to create dri2 screen</span><br><span class="line">Segmentation fault</span><br></pre></td></tr></table></figure>
+
+<p>The trace showed a V3D-related ioctl failing with EINVAL on card1, the VC4 display device rather than the V3D rendering device. This was evidence of a bad forced-driver initialization path, not proof that the kernel GPU driver was broken. Normal EGL tests were hardware accelerated. Ultimately, removing the forced driver settings and using the version overrides worked better.</p>
+<p>Mesa can also provide more information without tracing every syscall:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LIBGL_DEBUG=verbose EGL_LOG_LEVEL=debug MESA_DEBUG=1 \</span><br><span class="line">  ./game 2&gt;&amp;1 | tee ~/game-gpu.log</span><br></pre></td></tr></table></figure>
+
+<p>For Flatpak applications, use <code>--env=LIBGL_DEBUG=verbose</code>, <code>--env=EGL_LOG_LEVEL=debug</code> and <code>--env=MESA_DEBUG=1</code> with <code>flatpak run</code>.</p>
+<h2 id="8-Only-then-optimize-graphics-settings-power-and-cooling"><a href="#8-Only-then-optimize-graphics-settings-power-and-cooling" class="headerlink" title="8. Only then optimize graphics settings, power and cooling"></a>8. Only then optimize graphics settings, power and cooling</h2><p>Once hardware acceleration is confirmed, try reducing the resolution while standing in the same area of the game. If performance improves strongly, pixel rendering is likely an important bottleneck. If it barely changes, consider draw-call overhead, CPU simulation, frame caps, synchronization, or other bottlenecks.</p>
+<p>Monitor the Pi during sustained gameplay:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">watch -n 1 <span class="string">&#x27;vcgencmd measure_temp; vcgencmd get_throttled; vcgencmd measure_clock arm; vcgencmd measure_clock v3d&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>Ideally, the throttling flags should be zero and the system should not be operating at thermal limits.</p>
+<p>During my early tests the board reached 86°C, and the power supply produced undervoltage warnings. I temporarily reduced CPU and GPU clock limits rather than overclocking a thermally constrained board. That helped make the hardware more manageable, but did not fix software rendering.</p>
+<p>A proper 5 V / 5 A-capable Raspberry Pi 5 power supply and active cooling are sensible for sustained gaming. I would restore stock clocks and verify stable power and temperature before considering any overclock. Higher advertised wattage on a laptop charger does not mean it can actually supply 5 A at 5 V.</p>
+<h2 id="What-I-learned"><a href="#What-I-learned" class="headerlink" title="What I learned"></a>What I learned</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenMW</th>
+<th>HERCULAN</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initial problem</td>
+<td>LLVMpipe rendering, ~10 FPS outdoors</td>
+<td>Native library missing, then slow gameplay with heavily loaded LLVMpipe threads</td>
+</tr>
+<tr>
+<td>Distribution</td>
+<td>ARM64 Flatpak</td>
+<td>Native ARM64 .NET build</td>
+</tr>
+<tr>
+<td>Main graphics workaround</td>
+<td>Force SDL to X11</td>
+<td>Override advertised GL and GLSL versions</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Confirmed V3D renderer; steady 30 FPS at 1920×1200 in tested outdoor areas</td>
+<td>Substantial GPU activity and visibly smoother gameplay in the missions tested; FPS not recorded</td>
+</tr>
+<tr>
+<td>Caveats</td>
+<td>XWayland availability, sandbox permissions, driver version, scene complexity</td>
+<td>Experimental GL compatibility override and matching ARM64 cimgui dependency</td>
+</tr>
+</tbody></table>
+<p>It is easy to look at a Raspberry Pi struggling to run a 25-year-old game and assume the hardware isn’t fast enough. In these cases, the bottleneck turned out to involve software compatibility and the graphics initialization path. The biggest improvement came from fixing the rendering path, not from changing clocks, reducing the resolution or optimizing the game assets.</p>
+<p>I think that is one of the neat things about modern engine reimplementations: they make it possible to bring a surprisingly capable library of classic PC games to a small, inexpensive ARM-based computer. They also make it possible to investigate and potentially fix compatibility problems rather than treating the original executable as a black box.</p>
+<p>Neither of these setups required emulating an x86 processor, and both games became playable on the same inexpensive Pi. The two game-specific articles contain the complete installation instructions, including desktop shortcuts:</p>
+<ul>
+<li><a href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/">Running Morrowind on a Raspberry Pi 5 with OpenMW</a></li>
+<li><a href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/">Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN</a></li>
+</ul>
+<h2 id="References"><a href="#References" class="headerlink" title="References"></a>References</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://docs.flatpak.org/en/latest/flatpak-command-reference.html">Flatpak command reference</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.flatpak.org/en/latest/sandbox-permissions.html">Flatpak sandbox permissions</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.mesa3d.org/envvars.html">Mesa environment variables, including the GL/GLSL version overrides</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.raspberrypi.com/documentation/computers/getting-started.html">Raspberry Pi documentation: power supplies and getting started</a></li>
+</ul>
+
+
+			<h2>Did you enjoy my post?</h2>
+			<p>I'm really excited about the work that I'm doing here. If you enjoyed my post and my work, please <a target="_blank" rel="noopener" href="https://ko-fi.com/camhenlin">consider tipping me with a coffee</a>. I appreciate you taking the time to read my post!</p>
+
+			<div class="article-footer-copyright" style="display: none;">
+© 2020 cameron henlin's Blog
+</div>
+
+			</div>
+
+			
+			<span id="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/" class="leancloud-visitors view" data-flag-title="Diagnosing GPU acceleration problems on a Raspberry Pi: a practical troubleshooting guide">
+				<em class="post-meta-item-text"> Page View </em> <i class="leancloud-visitors-count"></i>
+			</span>
+			
+		</div>
+		<div>
+		<center>
+
+		<div class="pagination">
+
+    
+    
+    <a type="button" class="btn btn-default disabled"><i class="fa fa-arrow-circle-o-left"></i>Prev</a>
+    
+
+    <a href="/" type="button" class="btn btn-default"><i class="fa fa-home"></i>Home</a>
+    
+    <a href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/" type="button" class="btn btn-default ">Next<i
+                class="fa fa-arrow-circle-o-right"></i></a>
+    
+
+    
+</div>
+
+
+		</center>
+		</div>
+
+		<!-- comment -->
+		
+<section id="comment">
+    <h2 class="title">Comments</h2>
+    <div id="disqus_thread" class="ds-thread">
+        <script type="text/javascript">
+            /**
+             * RECOMMENDED CONFIGURATION VARIABLES: EDIT AND UNCOMMENT THE SECTION BELOW TO INSERT DYNAMIC VALUES FROM YOUR PLATFORM OR CMS.
+             * LEARN WHY DEFINING THESE VARIABLES IS IMPORTANT: https://disqus.com/admin/universalcode/#configuration-variables
+             */
+                /*
+                 var disqus_config = function () {
+                 this.page.url = PAGE_URL; // Replace PAGE_URL with your page's canonical URL variable
+                 this.page.identifier = PAGE_IDENTIFIER; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+                 };
+                 */
+            (function() { // DON'T EDIT BELOW THIS LINE
+                var d = document, s = d.createElement('script');
+
+                s.src = '//henlin-net.disqus.com/embed.js';
+
+                s.setAttribute('data-timestamp', +new Date());
+                (d.head || d.body).appendChild(s);
+            })();
+        </script>
+        <noscript>Please enable JavaScript to view the <a target="_blank" rel="noopener" href="//disqus.com/?ref_noscript">comments powered by
+                Disqus.</a></noscript>
+    </div>
+</section>
+
+	</div> <!-- col-md-9/col-md-12 -->
+
+
+	
+	<div id="side_meta">
+		<div class="col-md-3" id="post_meta"> 
+
+	<!-- date -->
+	
+	<div class="meta-widget">
+	<i class="fa fa-clock-o"></i>
+	2026-12-29 
+	</div>
+	
+
+	<!-- categories -->
+    
+
+	<!-- tags -->
+	
+	<div class="meta-widget">
+	<a data-toggle="collapse" data-target="#tags"><i class="fa fa-tags"></i></a>		  
+    <ul id="tags" class="tag_box list-unstyled collapse in">	  
+	    
+  <li><a href="/tags/retro/">retro<span>14</span></a></li> <li><a href="/tags/raspberry-pi/">raspberry-pi<span>3</span></a></li> <li><a href="/tags/linux/">linux<span>3</span></a></li> <li><a href="/tags/games/">games<span>3</span></a></li> <li><a href="/tags/gpu/">gpu<span>1</span></a></li> <li><a href="/tags/mesa/">mesa<span>1</span></a></li>
+    </ul>
+	</div>
+		
+
+	<!-- toc -->
+	<div class="meta-widget">
+	
+	</div>
+	
+    <hr>
+	
+</div><!-- col-md-3 -->
+
+
+
+	</div>
+
+	
+
+</div><!-- row -->
+
+
+<script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
+<script>
+kofiWidgetOverlay.draw('camhenlin', {
+	'type': 'floating-chat',
+	'floating-chat.donateButton.text': 'Support Me',
+	'floating-chat.donateButton.background-color': '#000',
+	'floating-chat.donateButton.text-color': '#fff'
+});
+</script>
+<style>
+	.donateButton {
+		border: 2px #fff solid !important;
+	}
+</style>
+<!--
+<script type="text/javascript">
+var disqus_shortname = 'henlin-net';
+(function(){
+  var dsq = document.createElement('script');
+  dsq.type = 'text/javascript';
+  dsq.async = true;
+  dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+  (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+}());
+</script>
+
+ -->
+
+
+
+	</div>
+  </div>
+  <div class="container-narrow">
+  <footer> <p>
+  
+  &copy; 2026 cameron henlin's Blog
+  
+</p>
+ </footer>
+</div> <!-- container-narrow -->
+  
+
+
+  
+<a id="gotop" href="#">
+  <span>⬆︎top</span>
+</a>
+
+<script src="/js/jquery.imagesloaded.min.js"></script>
+<script src="/js/gallery.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/search.js"></script>
+
+
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.css" media="screen" type="text/css">
+<script src="/fancybox/jquery.fancybox.pack.js"></script>
+<script type="text/javascript">
+(function($){
+  $('.fancybox').fancybox();
+})(jQuery);
+</script>
+
+
+
+
+</body>
+   </html>

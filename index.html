@@ -51,9 +51,7 @@
 
 
 
-<meta name="generator" content="Hexo 5.2.0"><link rel="alternate" href="/atom.xml" title="cam henlin's blog" type="application/atom+xml">
-<link rel="alternate" href="/rss2.xml" title="cam henlin's blog" type="application/rss+xml">
-</head>
+<meta name="generator" content="Hexo 5.2.0"></head>
 
  <body>  
   <nav id="main-nav" class="navbar navbar-inverse navbar-fixed-top" role="navigation">
@@ -109,8 +107,152 @@
 		<div class="mypage">
 		
 		<!-- title and entry -->
+		
 			
+	
+	<!-- display as entry -->
+<div class="row">
+	<div class="col-md-8">
+		<h3 class="title">
+			<a href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/" >Diagnosing GPU acceleration problems on a Raspberry Pi: a practical troubleshooting guide</a>
+		</h3>
+		</div>
+	<div class="col-md-4">
+		<div class="date">post @ 2026-12-29  </div>
+		</div>
+	</div>
+	
 
+
+			<!--
+<div class="entry">
+  <div class="row">
+	
+	
+
+	</div>
+  <a type="button" href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/#more" class="btn btn-default more">Read More</a>
+</div>
+
+-->
+<div>
+	<div class="entry">
+	<div class="row">
+		
+		
+			<p>I recently put together a retro gaming computer for my kids using a 4 GB Raspberry Pi 5 and ran into the same surprising symptom with two very different games: they were much slower than I expected.</p>
+<p>Morrowind running under OpenMW was struggling to reach 10 FPS outdoors. EarthSiege 2 running under the modern HERCULAN engine was even more frustrating, at times becoming borderline unplayable. Both engines were running natively on ARM64, so I initially assumed I was hitting the limits of the Pi’s GPU or processor.</p>
+<p>In both cases, I was looking in the wrong place. The critical question was whether the games were actually using the GPU at all.</p>
+<p>This guide collects the troubleshooting steps I found useful, with a focus on Raspberry Pi 5, Mesa, and Linux desktop games. Much of the approach also applies to other systems with open-source Mesa drivers. It isn’t a list of settings to enable all at once. The goal is to identify the failing part of the graphics stack and...
+			<br>
+			<br>
+			<p>
+				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
+			</p>
+		
+		</div>
+	<a type="button" href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/#more" class="btn btn-default more">Read More</a>
+	</div>
+	<br>
+</div>
+		
+			
+	
+	<!-- display as entry -->
+<div class="row">
+	<div class="col-md-8">
+		<h3 class="title">
+			<a href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/" >Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN</a>
+		</h3>
+		</div>
+	<div class="col-md-4">
+		<div class="date">post @ 2026-12-29  </div>
+		</div>
+	</div>
+	
+
+
+			<!--
+<div class="entry">
+  <div class="row">
+	
+	
+
+	</div>
+  <a type="button" href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/#more" class="btn btn-default more">Read More</a>
+</div>
+
+-->
+<div>
+	<div class="entry">
+	<div class="row">
+		
+		
+			<p>After getting Morrowind running on a Raspberry Pi 5 for my kids, I wanted to see what other classic PC games I could bring back to life. I have fond memories of the old MechWarrior-style games, particularly EarthSiege 2. There was something especially fun about piloting a HERC, customizing its equipment, and tackling missions in a machine you had configured yourself.</p>
+<p>My son is nine and we regularly work on projects involving computers, electronics, and mechanical things together. I thought a classic mech simulator would be a fun addition to his little gaming computer, especially if we could eventually use an old Microsoft SideWinder joystick I still have. The joystick is a separate project; I haven’t tested it with this setup yet.</p>
+<p>I found <a target="_blank" rel="noopener" href="https://github.com/kevinfoley/Herculan">HERCULAN</a>, a modern, open-source reimplementation of the EarthSiege engine written in C#/.NET. It supports the use of original EarthSiege 2 game data. Its Linux release was built...
+			<br>
+			<br>
+			<p>
+				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
+			</p>
+		
+		</div>
+	<a type="button" href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/#more" class="btn btn-default more">Read More</a>
+	</div>
+	<br>
+</div>
+		
+			
+	
+	<!-- display as entry -->
+<div class="row">
+	<div class="col-md-8">
+		<h3 class="title">
+			<a href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/" >Running Morrowind on a Raspberry Pi 5 with OpenMW</a>
+		</h3>
+		</div>
+	<div class="col-md-4">
+		<div class="date">post @ 2026-12-29  </div>
+		</div>
+	</div>
+	
+
+
+			<!--
+<div class="entry">
+  <div class="row">
+	
+	
+
+	</div>
+  <a type="button" href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/#more" class="btn btn-default more">Read More</a>
+</div>
+
+-->
+<div>
+	<div class="entry">
+	<div class="row">
+		
+		
+			<p>I wanted to put together a computer for my kids using hardware I already had. I considered a few old desktops, but ultimately settled on a Raspberry Pi 5 with 4 GB of RAM and a 32 GB microSD card. I wanted it to be a computer they could play games on, experiment with, and learn a little about Linux, without giving them unrestricted access to the web.</p>
+<p>One of the games I most wanted to introduce my son to was The Elder Scrolls III: Morrowind. He is nine, and I was only a little older than he is now when I played the game shortly after it came out in 2002. Back then I played it on an early Athlon XP with a GeForce4 Ti 4200 and, if I remember correctly, around 1 GB of RAM.</p>
+<p>Morrowind has held up remarkably well. It’s a single-player game that can be played completely offline, and I love the idea of letting him discover the same world that I explored when I was younger.</p>
+<p>Rather than trying to run the original Windows executable on an ARM processor, I used <a...
+			<br>
+			<br>
+			<p>
+				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
+			</p>
+		
+		</div>
+	<a type="button" href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/#more" class="btn btn-default more">Read More</a>
+	</div>
+	<br>
+</div>
+		
+			
+	
 	<!-- display as entry -->
 <div class="row">
 	<div class="col-md-8">
@@ -205,10 +347,6 @@
 	</div>
 	<br>
 </div>
-		
-			
-	
-
 		
 			
 	
@@ -340,7 +478,7 @@
 		
 		
 			<h2 id="Introducing-FocusedEdit"><a href="#Introducing-FocusedEdit" class="headerlink" title="Introducing FocusedEdit"></a>Introducing FocusedEdit</h2><p><img src="/images/focusededit/focusededitboxart.png" alt="focusededit box art"></p>
-<h2 id="What-is-FocusedEdit"><a href="#What-is-FocusedEdit" class="headerlink" title="What is FocusedEdit?"></a>What is FocusedEdit?</h2><p>FocusedEdit is a new text editor for classic Macintosh computers (running System 2 through MacOS 9.2.2) and the <a target="_blank" rel="noopener" href="https://github.com/CamHenlin/coprocessor.js">CoprocessorJS</a> library that allows shared bidirectional text editing with a modern computer within a web browser window. </p>
+<h2 id="What-is-FocusedEdit"><a href="#What-is-FocusedEdit" class="headerlink" title="What is FocusedEdit?"></a>What is FocusedEdit?</h2><p>FocusedEdit is a new text editor for classic Macintosh computers (running System 2 through MacOS 9.2.2) and the <a target="_blank" rel="noopener" href="https://github.com/CamHenlin/coprocessor.js">CoprocessorJS</a> library that allows shared bidirectional text editing with a modern computer within a web browser window.</p>
 <p><img src="/images/focusededit/focusededitdemo.gif" alt="focusededit animated demo"></p>
 <p>FocusedEdit will allow you to easily work on text documents on a classic Macintosh and then instantly use them on your modern computer. For example, I’ve been typing up confluence documents, emails, slack messages, etc. for work...
 			<br>
@@ -454,254 +592,6 @@
 	<br>
 </div>
 		
-			
-	
-	<!-- display as entry -->
-<div class="row">
-	<div class="col-md-8">
-		<h3 class="title">
-			<a href="/2021/12/21/Cool-Retro68-projects/" >Cool Retro68 projects</a>
-		</h3>
-		</div>
-	<div class="col-md-4">
-		<div class="date">post @ 2021-12-21  </div>
-		</div>
-	</div>
-	
-
-
-			<!--
-<div class="entry">
-  <div class="row">
-	
-	
-
-	</div>
-  <a type="button" href="/2021/12/21/Cool-Retro68-projects/#more" class="btn btn-default more">Read More</a>
-</div>
-
--->
-<div>
-	<div class="entry">
-	<div class="row">
-		
-		
-			<h2 id="Retro68-projects-cool-old-Macintosh-projects"><a href="#Retro68-projects-cool-old-Macintosh-projects" class="headerlink" title="Retro68 projects / cool old Macintosh projects"></a>Retro68 projects / cool old Macintosh projects</h2><ul>
-<li><a target="_blank" rel="noopener" href="https://github.com/antscode/MacPlayer">https://github.com/antscode/MacPlayer</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/antscode/MacWifi">https://github.com/antscode/MacWifi</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/clehner/Browsy">https://github.com/clehner/Browsy</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/antscode/MacAuthLib">https://github.com/antscode/MacAuthLib</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/cy384/ssheven">https://github.com/cy384/ssheven</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/clehner/Retro68Test">https://github.com/clehner/Retro68Test</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/DrJosh9000/humbletwitter">https://github.com/DrJosh9000/humbletwitter</a> – actually, hypercard + go. Still cool so I’m leaving it...
-			<br>
-			<br>
-			<p>
-				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
-			</p>
-		
-		</div>
-	<a type="button" href="/2021/12/21/Cool-Retro68-projects/#more" class="btn btn-default more">Read More</a>
-	</div>
-	<br>
-</div>
-		
-			
-	
-	<!-- display as entry -->
-<div class="row">
-	<div class="col-md-8">
-		<h3 class="title">
-			<a href="/2021/12/21/Profiling-your-Retro68-application/" >Profiling your Retro68 application</a>
-		</h3>
-		</div>
-	<div class="col-md-4">
-		<div class="date">post @ 2021-12-21  </div>
-		</div>
-	</div>
-	
-
-
-			<!--
-<div class="entry">
-  <div class="row">
-	
-	
-
-	</div>
-  <a type="button" href="/2021/12/21/Profiling-your-Retro68-application/#more" class="btn btn-default more">Read More</a>
-</div>
-
--->
-<div>
-	<div class="entry">
-	<div class="row">
-		
-		
-			<h2 id="Profiling-your-Retro68-application-using-serialperformanceanalyzer"><a href="#Profiling-your-Retro68-application-using-serialperformanceanalyzer" class="headerlink" title="Profiling your Retro68 application using serialperformanceanalyzer"></a>Profiling your Retro68 application using serialperformanceanalyzer</h2><p>When moving <a href="/2021/12/21/Introducing-Nuklear-for-Macintosh/index.html">Nuklear</a> to Macintosh, it became apparent that there would be a lot of performance optimization work necessary to provide a usable GUI experience on an 8MHz Macintosh. To make the situation worse, there is no profiling tooling available for Retro68, and no way as far as I could tell to run some kind of code profiler against the pce-macplus emulator, so I came up with a simple library for profiling code over a serial port via simple function calls.</p>
-<p>So let’s say you’re wanting to profile a Retro68 application that you’re working on. Here’s how you might go about...
-			<br>
-			<br>
-			<p>
-				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
-			</p>
-		
-		</div>
-	<a type="button" href="/2021/12/21/Profiling-your-Retro68-application/#more" class="btn btn-default more">Read More</a>
-	</div>
-	<br>
-</div>
-		
-			
-	
-	<!-- display as entry -->
-<div class="row">
-	<div class="col-md-8">
-		<h3 class="title">
-			<a href="/2021/12/21/Introducing-Nuklear-for-Macintosh/" >Introducing Nuklear for Macintosh</a>
-		</h3>
-		</div>
-	<div class="col-md-4">
-		<div class="date">post @ 2021-12-21  </div>
-		</div>
-	</div>
-	
-
-
-			<!--
-<div class="entry">
-  <div class="row">
-	
-	
-
-	</div>
-  <a type="button" href="/2021/12/21/Introducing-Nuklear-for-Macintosh/#more" class="btn btn-default more">Read More</a>
-</div>
-
--->
-<div>
-	<div class="entry">
-	<div class="row">
-		
-		
-			<h2 id="The-motivation"><a href="#The-motivation" class="headerlink" title="The motivation"></a>The motivation</h2><p>GUI programming on old Macs can be pretty painful.</p>
-<p>For some background, I am relatively new to Mac programming but experienced with programming in general. I have been doing a fair amount of programming using the Retro68 console recently, but now I’m looking to create some more GUI-based applications, so they can feel more “Mac-like”.</p>
-<p>I’ve been pouring through the books “Inside Macintosh: Macintosh Toolbox Essentials” and “Inside Macintosh: More Macintosh Toolbox” along with some other resources online, and have been playing around a bit manipulating the “MenuSample” test app from this blog post: <a target="_blank" rel="noopener" href="http://www.toughdev.com/content/2018/12/developing-68k-mac-apps-with-codelite-ide-retro68-and-pce-macplus-emulator/">http://www.toughdev.com/content/2018/12/developing-68k-mac-apps-with-codelite-ide-retro68-and-pce-macplus-emulator/</a>.</p>
-<p>I...
-			<br>
-			<br>
-			<p>
-				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
-			</p>
-		
-		</div>
-	<a type="button" href="/2021/12/21/Introducing-Nuklear-for-Macintosh/#more" class="btn btn-default more">Read More</a>
-	</div>
-	<br>
-</div>
-		
-			
-	
-	<!-- display as entry -->
-<div class="row">
-	<div class="col-md-8">
-		<h3 class="title">
-			<a href="/2021/12/21/Building-a-USB-to-RS422-cable-for-your-classic-Macintosh/" >Building a USB to RS422 cable for your classic Macintosh</a>
-		</h3>
-		</div>
-	<div class="col-md-4">
-		<div class="date">post @ 2021-12-21  </div>
-		</div>
-	</div>
-	
-
-
-			<!--
-<div class="entry">
-  <div class="row">
-	
-	
-
-	</div>
-  <a type="button" href="/2021/12/21/Building-a-USB-to-RS422-cable-for-your-classic-Macintosh/#more" class="btn btn-default more">Read More</a>
-</div>
-
--->
-<div>
-	<div class="entry">
-	<div class="row">
-		
-		
-			<h2 id="Parts-list"><a href="#Parts-list" class="headerlink" title="Parts list"></a>Parts list</h2><p>I’ve listed out everything that I used on this project on amazon.</p>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://amzn.to/3qq8Byj">rs232 to rs422 converter</a> </li>
-<li><a target="_blank" rel="noopener" href="https://amzn.to/3eikTDg">usb to rs232 converter</a></li>
-<li><a target="_blank" rel="noopener" href="https://amzn.to/3FtaiRJ">mini din 8 cable</a> - this is enough to build 2 cables!</li>
-<li><a target="_blank" rel="noopener" href="https://amzn.to/3zLdOF0">wire cutter and stripper</a></li>
-<li><a target="_blank" rel="noopener" href="https://amzn.to/3nhqtKK">small screwdriver</a></li>
-</ul>
-<h2 id="Getting-started"><a href="#Getting-started" class="headerlink" title="Getting started"></a>Getting started</h2><p><img src="/images/serial/img1.jpg" alt="picture of all the necessary equipment laid out"></p>
-<p>Let’s lay out everything that we need to make sure we have all the necessary tools that we need to get started first.</p>
-<p>Again, before you get started, you should have:</p>
-<ul>
-<li>rs232 to rs422...
-			<br>
-			<br>
-			<p>
-				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
-			</p>
-		
-		</div>
-	<a type="button" href="/2021/12/21/Building-a-USB-to-RS422-cable-for-your-classic-Macintosh/#more" class="btn btn-default more">Read More</a>
-	</div>
-	<br>
-</div>
-		
-			
-	
-	<!-- display as entry -->
-<div class="row">
-	<div class="col-md-8">
-		<h3 class="title">
-			<a href="/2021/12/21/Introducing-CoprocessorJS/" >Introducing CoprocessorJS</a>
-		</h3>
-		</div>
-	<div class="col-md-4">
-		<div class="date">post @ 2021-12-21  </div>
-		</div>
-	</div>
-	
-
-
-			<!--
-<div class="entry">
-  <div class="row">
-	
-	
-
-	</div>
-  <a type="button" href="/2021/12/21/Introducing-CoprocessorJS/#more" class="btn btn-default more">Read More</a>
-</div>
-
--->
-<div>
-	<div class="entry">
-	<div class="row">
-		
-		
-			<h2 id="The-motivation-–-what-is-CoprocessorJS-and-what-am-I-hoping-to-accomplish"><a href="#The-motivation-–-what-is-CoprocessorJS-and-what-am-I-hoping-to-accomplish" class="headerlink" title="The motivation – what is CoprocessorJS and what am I hoping to accomplish?"></a>The motivation – what is CoprocessorJS and what am I hoping to accomplish?</h2><p>One of my interests is to make old computers more useful in modern times so that they can once again be used in our day-to-day workflows. To that end, I’ve created a modern piece of software that allows programmers on nearly any old machine to hand off work loads to a modern machine over a serial port, and get a response back that they can then interact with. This software will provide a standard interface for serial-connected devices to provide code to execute. The serial port is a great choice here because it is relatively common, even on old machines, and fast enough for most tasks if you can break them down small...
-			<br>
-			<br>
-			<p>
-				<span style="color: #bbb; font-size: 14px; margin-bottom: 25px;">Click "Read More" to read the rest of the post</span>
-			</p>
-		
-		</div>
-	<a type="button" href="/2021/12/21/Introducing-CoprocessorJS/#more" class="btn btn-default more">Read More</a>
-	</div>
-	<br>
-</div>
-		
 
 		</div>
 
@@ -739,44 +629,48 @@
 		<h4>Tag Cloud</h4>
 		<ul class="tag_box inline list-unstyled">		
 		
-			<li><a href="/tags/nerdery/">nerdery<span>1</span></a></li>
+			<li><a href="/tags/Macintosh/">Macintosh<span>1</span></a></li>
 		
-			<li><a href="/tags/retro68/">retro68<span>6</span></a></li>
+			<li><a href="/tags/morrowind/">morrowind<span>1</span></a></li>
+		
+			<li><a href="/tags/transcription/">transcription<span>1</span></a></li>
+		
+			<li><a href="/tags/multiplayer/">multiplayer<span>1</span></a></li>
+		
+			<li><a href="/tags/gpu/">gpu<span>1</span></a></li>
 		
 			<li><a href="/tags/Datsun/">Datsun<span>1</span></a></li>
 		
+			<li><a href="/tags/raspberry-pi/">raspberry-pi<span>3</span></a></li>
+		
+			<li><a href="/tags/coprocessorjs/">coprocessorjs<span>6</span></a></li>
+		
+			<li><a href="/tags/javascript/">javascript<span>1</span></a></li>
+		
 			<li><a href="/tags/arduino/">arduino<span>1</span></a></li>
 		
-			<li><a href="/tags/nuklear/">nuklear<span>3</span></a></li>
+			<li><a href="/tags/nuklear/">nuklear<span>5</span></a></li>
 		
-			<li><a href="/tags/cars/">cars<span>2</span></a></li>
-		
-			<li><a href="/tags/first-post/">first post<span>1</span></a></li>
-		
-			<li><a href="/tags/Macintosh/">Macintosh<span>1</span></a></li>
-		
-			<li><a href="/tags/pranking/">pranking<span>1</span></a></li>
-		
-			<li><a href="/tags/todo/">todo<span>1</span></a></li>
-		
-			<li><a href="/tags/retro/">retro<span>8</span></a></li>
+			<li><a href="/tags/earthsiege/">earthsiege<span>1</span></a></li>
 		
 			<li><a href="/tags/cars-miata-turbo/">cars, miata, turbo<span>1</span></a></li>
 		
-			<li><a href="/tags/coprocessorjs/">coprocessorjs<span>5</span></a></li>
+			<li><a href="/tags/todo/">todo<span>1</span></a></li>
 		
-			<li><a href="/tags/programming/">programming<span>1</span></a></li>
+			<li><a href="/tags/zelda/">zelda<span>1</span></a></li>
 		
-			<li><a href="/tags/repair/">repair<span>1</span></a></li>
+			<li><a href="/tags/retro68/">retro68<span>8</span></a></li>
+		
+			<li><a href="/tags/mlx/">mlx<span>1</span></a></li>
+		
+			<li><a href="/tags/local/">local<span>1</span></a></li>
+		
+			<li><a href="/tags/herculan/">herculan<span>1</span></a></li>
 		
 			<li><a href="/tags/hello-world/">hello world<span>1</span></a></li>
 		
-			<li><a href="/tags/macintosh/">macintosh<span>7</span></a></li>
 		
-			<li><a href="/tags/dev/">dev<span>6</span></a></li>
-		
-			<li><a href="/tags/pce-mac-plus/">pce-mac-plus<span>3</span></a></li>
-		
+		   <li><a href="/tags">...<span>38</span></a></li>
 		 
 		</ul>
 	</div>
@@ -789,31 +683,23 @@
   <ul class="entry list-unstyled">
     
       <li>
+        <a href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/" ><i class="fa fa-file-o"></i>Diagnosing GPU acceleration...</a>
+      </li>
+    
+      <li>
+        <a href="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/" ><i class="fa fa-file-o"></i>Running EarthSiege 2 on a R...</a>
+      </li>
+    
+      <li>
+        <a href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/" ><i class="fa fa-file-o"></i>Running Morrowind on a Rasp...</a>
+      </li>
+    
+      <li>
         <a href="/2026/09/24/Introducing-Stenojot/" ><i class="fa fa-file-o"></i>Introducing Stenojot</a>
       </li>
     
       <li>
         <a href="/2026/09/09/Introducing-Dangerous-Alone/" ><i class="fa fa-file-o"></i>Introducing Dangerous Alone</a>
-      </li>
-    
-      <li>
-        <a href="/2023/01/13/Having-fun-with-the-AnnoyingPCB/" ><i class="fa fa-file-o"></i>Having fun with the Annoyin...</a>
-      </li>
-    
-      <li>
-        <a href="/2023/01/12/Using-an-Arduino-UNO-R3-to-drive-a-7-segment-display-and-stepper-motor/" ><i class="fa fa-file-o"></i>Using an Arduino UNO R3 to ...</a>
-      </li>
-    
-      <li>
-        <a href="/2022/10/02/Introducing-FocusedEdit-for-classic-Macintosh/" ><i class="fa fa-file-o"></i>Introducing FocusedEdit for...</a>
-      </li>
-    
-      <li>
-        <a href="/2022/02/26/Introducing-Messages-for-Macintosh/" ><i class="fa fa-file-o"></i>Introducing Messages for Ma...</a>
-      </li>
-    
-      <li>
-        <a href="/2022/02/26/Messages-for-Macintosh-Developer-Guide/" ><i class="fa fa-file-o"></i>Messages for Macintosh Deve...</a>
       </li>
     
   </ul>
@@ -846,7 +732,7 @@
   <div class="container-narrow">
   <footer> <p>
   
-  &copy; 2023 cameron henlin's Blog
+  &copy; 2026 cameron henlin's Blog
   
 </p>
  </footer>

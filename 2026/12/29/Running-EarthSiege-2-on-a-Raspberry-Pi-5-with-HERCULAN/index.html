@@ -1,0 +1,469 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="pragma" content="no-cache">
+  <meta http-equiv="cache-control" content="no-cache">
+  <meta http-equiv="expires" content="0">
+  
+  <title>Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN | cam henlin&#39;s blog</title>
+  <meta name="author" content="cameron henlin">
+  
+  <meta name="description" content="After getting Morrowind running on a Raspberry Pi 5 for my kids, I wanted to see what other classic PC games I could bring back to life. I have fond m">
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+  <meta property="og:title" content="Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN"/>
+  <meta property="og:site_name" content="cam henlin&#39;s blog"/>
+
+  
+    <meta property="og:image" content=""/>
+  
+
+  
+  
+    <link href="/favicon.png" rel="icon">
+  
+  
+  <link rel="stylesheet" href="/css/bootstrap.min.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/font-awesome.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/style.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/responsive.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/highlight.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="/css/google-fonts.css" media="screen" type="text/css">
+  <!--[if lt IE 9]><script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script><![endif]-->
+
+  <script src="/js/jquery-2.0.3.min.js"></script>
+
+  <!-- analytics -->
+  
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4GS3GPZ8RZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-4GS3GPZ8RZ');
+</script>
+
+
+
+
+
+
+<meta name="generator" content="Hexo 5.2.0"></head>
+
+ <body>  
+  <nav id="main-nav" class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+    <div class="container">
+      <button type="button" class="navbar-header navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+		<span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+	  <a class="navbar-brand" href="/">cam henlin&#39;s blog</a>
+      <div class="collapse navbar-collapse nav-menu">
+		<ul class="nav navbar-nav">
+		  
+		  <li>
+			<a href="/tags" title="All the tags.">
+			  <i class=""></i>Tags
+			</a>
+		  </li>
+		  
+		  <li>
+			<a href="/about" title="About me.">
+			  <i class=""></i>About
+			</a>
+		  </li>
+		  
+		</ul>
+      </div>
+    </div> <!-- container -->
+</nav>
+<div class="clearfix"></div>
+
+  <div class="container">
+  	<div class="content">
+    	 
+
+
+	
+		<div class="page-header">
+			<h1> Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN</h1>
+		</div>
+	
+
+
+
+<div class="row post">
+	<!-- cols -->
+	
+	<div id="top_meta"></div>
+	<div class="col-md-9">
+	
+
+		<!-- content -->
+		<div class="entry">
+			<div class="mypage">
+			
+
+			<p>After getting Morrowind running on a Raspberry Pi 5 for my kids, I wanted to see what other classic PC games I could bring back to life. I have fond memories of the old MechWarrior-style games, particularly EarthSiege 2. There was something especially fun about piloting a HERC, customizing its equipment, and tackling missions in a machine you had configured yourself.</p>
+<p>My son is nine and we regularly work on projects involving computers, electronics, and mechanical things together. I thought a classic mech simulator would be a fun addition to his little gaming computer, especially if we could eventually use an old Microsoft SideWinder joystick I still have. The joystick is a separate project; I haven’t tested it with this setup yet.</p>
+<p>I found <a target="_blank" rel="noopener" href="https://github.com/kevinfoley/Herculan">HERCULAN</a>, a modern, open-source reimplementation of the EarthSiege engine written in C#/.NET. It supports the use of original EarthSiege 2 game data. Its Linux release was built for x86-64 when I tried it, but the source could be compiled natively for ARM64.</p>
+<p>Getting the engine to run on the Raspberry Pi involved two distinct problems: building a missing native ARM64 library and getting the graphics context to use the GPU instead of the CPU. This is the process that got both working on my system, without modifying HERCULAN’s source code.</p>
+<h2 id="The-fix-if-you-already-have-HERCULAN-installed"><a href="#The-fix-if-you-already-have-HERCULAN-installed" class="headerlink" title="The fix, if you already have HERCULAN installed"></a>The fix, if you already have HERCULAN installed</h2><p>With the ARM64 cimgui library installed, this was the combination that finally got EarthSiege 2 running smoothly on the Raspberry Pi’s own monitor:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2/Engine</span><br><span class="line"></span><br><span class="line">MESA_GL_VERSION_OVERRIDE=3.3 \</span><br><span class="line">MESA_GLSL_VERSION_OVERRIDE=330 \</span><br><span class="line">./Herculan</span><br></pre></td></tr></table></figure>
+
+<p>This is an experimental compatibility workaround. It changes the OpenGL and GLSL versions reported by Mesa; it does not add features that the GPU or driver lacks. It is best scoped to this one game.</p>
+<h2 id="My-hardware-and-software-configuration"><a href="#My-hardware-and-software-configuration" class="headerlink" title="My hardware and software configuration"></a>My hardware and software configuration</h2><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Raspberry Pi</td>
+<td>Pi 5, 4 GB RAM</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>32 GB microSD</td>
+</tr>
+<tr>
+<td>Operating system</td>
+<td>64-bit Raspberry Pi OS, Debian 13 / Trixie generation</td>
+</tr>
+<tr>
+<td>Desktop</td>
+<td>Wayland with XWayland available</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Broadcom VideoCore VII</td>
+</tr>
+<tr>
+<td>Mesa</td>
+<td>26.2.8, Raspberry Pi OS build</td>
+</tr>
+<tr>
+<td>Native OpenGL</td>
+<td>3.1, as reported by eglinfo</td>
+</tr>
+<tr>
+<td>Native GLSL</td>
+<td>1.40</td>
+</tr>
+<tr>
+<td>Native OpenGL ES</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>HERCULAN</td>
+<td>Upstream source checkout published for linux-arm64 using .NET 8</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>1920×1200</td>
+</tr>
+</tbody></table>
+<p>I did not record the exact HERCULAN Git commit, so the instructions reflect the repository layout and dependency versions I used in December 2026. The later experiments were performed on a temporarily underclocked Pi while waiting for cooling and power supply upgrades. I did not record a numerical FPS benchmark for EarthSiege 2.</p>
+<h2 id="Step-1-Obtain-the-game-data"><a href="#Step-1-Obtain-the-game-data" class="headerlink" title="Step 1: Obtain the game data"></a>Step 1: Obtain the game data</h2><p>HERCULAN can install EarthSiege 2 directly from a compatible CD or ISO image. Its project documentation links to information about the publisher’s freeware release, as well as supported retail editions. Obtain the game data from an authorized source; the engine repository alone is not a complete copy of the game.</p>
+<p>I kept the ISO and source code under <code>~/Games/EarthSiege2</code>.</p>
+<h2 id="Step-2-Install-the-build-dependencies-and-NET-SDK"><a href="#Step-2-Install-the-build-dependencies-and-NET-SDK" class="headerlink" title="Step 2: Install the build dependencies and .NET SDK"></a>Step 2: Install the build dependencies and .NET SDK</h2><p>The following packages were part of my setup:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">sudo apt update</span><br><span class="line">sudo apt install -y git curl wget build-essential cmake \</span><br><span class="line">  libgl1 libegl1 libopenal1 libsdl2-2.0-0 \</span><br><span class="line">  mesa-utils zlib1g</span><br></pre></td></tr></table></figure>
+
+<p>These are not necessarily the complete dependency list for every installation. Package names and native runtime dependencies vary by distribution. Consult the <a target="_blank" rel="noopener" href="https://github.com/kevinfoley/Herculan">HERCULAN project</a> and <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/core/install/linux">.NET dependency documentation</a> if you are starting from a minimal OS image.</p>
+<p>Install the ARM64 .NET 8 SDK using Microsoft’s <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/core/install/linux-scripted-manual">official installation script</a>:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">curl -fsSL https://dot.net/v1/dotnet-install.sh \</span><br><span class="line">  -o /tmp/dotnet-install.sh</span><br><span class="line"></span><br><span class="line">bash /tmp/dotnet-install.sh --channel 8.0 --architecture arm64</span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> DOTNET_ROOT=<span class="string">&quot;<span class="variable">$HOME</span>/.dotnet&quot;</span></span><br><span class="line"><span class="built_in">export</span> PATH=<span class="string">&quot;<span class="variable">$DOTNET_ROOT</span>:<span class="variable">$PATH</span>&quot;</span></span><br><span class="line"></span><br><span class="line">dotnet --info</span><br></pre></td></tr></table></figure>
+
+<p>The SDK should report an ARM64 architecture. If you want it available in future shell sessions, add the two export lines to your shell profile.</p>
+<h2 id="Step-3-Compile-HERCULAN-for-ARM64"><a href="#Step-3-Compile-HERCULAN-for-ARM64" class="headerlink" title="Step 3: Compile HERCULAN for ARM64"></a>Step 3: Compile HERCULAN for ARM64</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">mkdir -p ~/Games/EarthSiege2</span><br><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2</span><br><span class="line"></span><br><span class="line">git <span class="built_in">clone</span> https://github.com/kevinfoley/Herculan.git</span><br><span class="line"><span class="built_in">cd</span> Herculan/Herculan</span><br><span class="line"></span><br><span class="line">dotnet publish src/Herculan.Engine.Host \</span><br><span class="line">  -c Release \</span><br><span class="line">  -r linux-arm64 \</span><br><span class="line">  --self-contained <span class="literal">true</span> \</span><br><span class="line">  -o <span class="string">&quot;<span class="variable">$HOME</span>/Games/EarthSiege2/Engine&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>The self-contained publish produces an executable with its .NET runtime. Check the result:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2/Engine</span><br><span class="line">file Herculan</span><br></pre></td></tr></table></figure>
+
+<p>The file should be an ARM aarch64 ELF executable. At this point my build succeeded, but the application did not run correctly yet.</p>
+<p>If reproducing this with a future checkout, record <code>git rev-parse HEAD</code> and <code>dotnet --info</code> so that the exact build environment can be reproduced. The upstream project may change its target framework, dependency versions or project layout.</p>
+<h2 id="Step-4-Build-the-missing-native-cimgui-library"><a href="#Step-4-Build-the-missing-native-cimgui-library" class="headerlink" title="Step 4: Build the missing native cimgui library"></a>Step 4: Build the missing native cimgui library</h2><p>After some initial graphics initialization crashes, I was able to get far enough to see the following error:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Unable to load shared library &#x27;cimgui&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>The problem was that the ImGui.NET dependency contained an x86-64 Linux native library but no compatible ARM64 library for my publish target. Compiling the C# application for ARM64 did not automatically compile its native dependencies.</p>
+<p>I checked the versions with:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2/Herculan/Herculan</span><br><span class="line"></span><br><span class="line">dotnet list src/Herculan.Engine.Host package --include-transitive \</span><br><span class="line">  | grep -i imgui</span><br></pre></td></tr></table></figure>
+
+<p>My checkout used ImGui.NET <strong>1.90.8.1</strong> and Silk.NET.OpenGL.Extensions.ImGui <strong>2.23.0</strong>. Match the native library to your managed ImGui bindings; do not blindly use the newest cimgui release.</p>
+<p>For that combination, I used the <a target="_blank" rel="noopener" href="https://github.com/ImGuiNET/ImGui.NET-nativebuild/tree/v1.90.8">ImGui.NET native build repository, tag v1.90.8</a>:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2</span><br><span class="line"></span><br><span class="line">git <span class="built_in">clone</span> --recursive --branch v1.90.8 \</span><br><span class="line">  https://github.com/ImGuiNET/ImGui.NET-nativebuild.git</span><br><span class="line"></span><br><span class="line"><span class="built_in">cd</span> ImGui.NET-nativebuild</span><br><span class="line">bash build-native.sh release</span><br></pre></td></tr></table></figure>
+
+<p>The actual build script is <code>build-native.sh</code>. I originally used a debug build to troubleshoot the engine and later built and successfully substituted the Release version. The Release build did not make a noticeable difference to gameplay performance, but is the sensible choice for normal use.</p>
+<p>If CMake fails with a missing <code>libjsoncpp.so.26</code> on the same Trixie-based setup, I resolved that dependency problem by reinstalling CMake and <code>libjsoncpp26</code>:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">sudo apt update</span><br><span class="line">sudo apt install --reinstall cmake libjsoncpp26</span><br><span class="line">cmake --version</span><br></pre></td></tr></table></figure>
+
+<p>Check package availability on your release first; don’t symlink an unrelated library version to satisfy the loader. Re-run the Release build after repairing CMake.</p>
+<p>Locate and verify the ARM64 shared library:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">find . -name <span class="string">&#x27;*cimgui*.so&#x27;</span></span><br><span class="line"></span><br><span class="line">file cimgui/build/Release/cimgui.so</span><br><span class="line">ldd cimgui/build/Release/cimgui.so</span><br></pre></td></tr></table></figure>
+
+<p>The architecture must be aarch64 and all required libraries must be found. With HERCULAN closed, install it beside the executable, named as expected by .NET’s native library loader:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cp cimgui/build/Release/cimgui.so \</span><br><span class="line">  <span class="string">&quot;<span class="variable">$HOME</span>/Games/EarthSiege2/Engine/libcimgui.so&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>This is the ARM64 library missing from the original publish. The engine does not need to be rebuilt just to install it.</p>
+<h2 id="Step-5-The-GPU-compatibility-fix"><a href="#Step-5-The-GPU-compatibility-fix" class="headerlink" title="Step 5: The GPU compatibility fix"></a>Step 5: The GPU compatibility fix</h2><p>My initial rendering workaround involved Zink, which translates OpenGL into Vulkan. The game became playable enough to install the data and load a mission, but gameplay was still slow.</p>
+<p>The clue was looking at the running process, rather than trusting a generic graphics utility:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">top -H -p <span class="string">&quot;<span class="subst">$(pgrep -n -x Herculan)</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>The four heavily utilized threads named <code>llvmpipe-0</code> through <code>llvmpipe-3</code> strongly suggested that the CPU was still doing rendering work. Rebuilding ImGui in Release mode hadn’t solved this, and underclocking the Pi made the game significantly slower.</p>
+<p>I inspected the HERCULAN source to see what graphics API it was expecting:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2/Herculan</span><br><span class="line"></span><br><span class="line">grep -RInE <span class="string">&#x27;GLFW|GraphicsAPI|ContextAPI|ContextProfile|APIVersion&#x27;</span> \</span><br><span class="line">  --include=<span class="string">&#x27;*.cs&#x27;</span> .</span><br><span class="line"></span><br><span class="line">grep -RIn <span class="string">&#x27;#version&#x27;</span> --include=<span class="string">&#x27;*.glsl&#x27;</span> .</span><br></pre></td></tr></table></figure>
+
+<p>Two things stood out:</p>
+<ol>
+<li>The engine uses GLFW through Silk.NET for its windows and graphics contexts. Unlike OpenMW, changing <code>SDL_VIDEODRIVER</code> is not a reliable way to change its window backend.</li>
+<li>The game shaders declare <code>#version 330 core</code>, and the project requires OpenGL 3.3.</li>
+</ol>
+<p>Meanwhile, <code>eglinfo -B</code> on my Pi reported desktop OpenGL 3.1 and GLSL 1.40 for the V3D renderer. LLVMpipe could advertise OpenGL 4.6.</p>
+<p>I tried persuading Mesa to expose the context and shader versions the engine expected, <strong>without forcing any particular graphics driver</strong>:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/Games/EarthSiege2/Engine</span><br><span class="line"></span><br><span class="line">MESA_GL_VERSION_OVERRIDE=3.3 \</span><br><span class="line">MESA_GLSL_VERSION_OVERRIDE=330 \</span><br><span class="line">./Herculan</span><br></pre></td></tr></table></figure>
+
+<p>This worked. The game launched, I could play a mission, and the GPU utilization monitor showed substantial activity while CPU utilization was comparatively low. Gameplay was visibly smoother.</p>
+<p>If starting from a fresh setup, this is the command I would try immediately after installing the ARM64 cimgui library. Use the engine’s installer to select your EarthSiege 2 ISO or existing compatible game directory.</p>
+<p><strong>A qualification:</strong> I observed GPU activity and smooth local gameplay rather than recording the GL renderer string from inside HERCULAN’s actual context or measuring its FPS. This is strong evidence that we got off the software-rendering path, but not a formal performance benchmark or proof of complete OpenGL 3.3 compatibility.</p>
+<p>The <a target="_blank" rel="noopener" href="https://docs.mesa3d.org/envvars.html">Mesa documentation</a> explicitly cautions that these version overrides may advertise capabilities which the driver does not really implement. They do not magically upgrade the GPU. This workaround may cause glitches or crashes in other games, or even in parts of HERCULAN that I have not tested. I would keep it scoped to this application, not set it globally.</p>
+<h2 id="Step-6-Install-and-play-the-game"><a href="#Step-6-Install-and-play-the-game" class="headerlink" title="Step 6: Install and play the game"></a>Step 6: Install and play the game</h2><p>If you’re setting up a fresh copy, launch the engine with the working environment variables in Step 5 from a terminal inside your graphical desktop.</p>
+<p>In HERCULAN’s game selection or installation interface, choose EarthSiege 2 and either point the engine to an existing supported installation or use its built-in installer to select your original CD/ISO. Choose an installation directory and complete the installation. I used an ISO for my installation; keep it available in case the selected installation mode needs it for certain assets.</p>
+<p>Load a mission, verify that the controls and audio work, and make sure you can save and reload. If performance is poor, use the diagnostic guide linked at the end of this article before reducing the graphics settings or increasing clock speeds.</p>
+<h2 id="What-did-not-work-forcing-the-V3D-driver-directly"><a href="#What-did-not-work-forcing-the-V3D-driver-directly" class="headerlink" title="What did not work: forcing the V3D driver directly"></a>What did not work: forcing the V3D driver directly</h2><p>One particularly helpful diagnostic was tracing a crash after explicitly setting both <code>MESA_LOADER_DRIVER_OVERRIDE=v3d</code> and <code>GALLIUM_DRIVER=v3d</code>:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MESA: error: Couldn&#x27;t get V3D core IDENT0: Invalid argument</span><br><span class="line">MESA-EGL: warning: egl: failed to create dri2 screen</span><br><span class="line">Segmentation fault</span><br></pre></td></tr></table></figure>
+
+<p>The system had two DRM card devices and a render node:</p>
+<table>
+<thead>
+<tr>
+<th>Device on my Pi</th>
+<th>Kernel driver</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>/dev/dri/card0</td>
+<td>v3d</td>
+</tr>
+<tr>
+<td>/dev/dri/card1</td>
+<td>vc4-drm</td>
+</tr>
+<tr>
+<td>/dev/dri/renderD128</td>
+<td>v3d</td>
+</tr>
+</tbody></table>
+<p>A system-call trace showed a V3D-related ioctl failing with EINVAL on the VC4 display device, card1. This was evidence that our forced-driver configuration was not correctly handling the device arrangement. It does not establish that the unmodified engine had the same device-selection bug.</p>
+<p>The useful lesson is that opening a DRM card successfully does not necessarily mean it is the 3D GPU. On a Pi, the display controller and the rendering hardware are separate components. Mesa normally handles the relationship between them. Letting Mesa select the driver and only overriding the advertised API versions worked better in this case.</p>
+<h2 id="Step-7-Create-the-desktop-shortcut"><a href="#Step-7-Create-the-desktop-shortcut" class="headerlink" title="Step 7: Create the desktop shortcut"></a>Step 7: Create the desktop shortcut</h2><p>Now that the game is installed, I don’t want my son to have to open a terminal and type the Mesa environment variables every time. Once the version-override launch is working, make a desktop entry with the two environment variables:</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">mkdir -p ~/Desktop</span><br><span class="line"></span><br><span class="line">cat &gt; ~/Desktop/EarthSiege2.desktop &lt;&lt;<span class="string">DESKTOP</span></span><br><span class="line"><span class="string">[Desktop Entry]</span></span><br><span class="line"><span class="string">Name=EarthSiege 2</span></span><br><span class="line"><span class="string">Exec=env MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330 &quot;$HOME/Games/EarthSiege2/Engine/Herculan&quot;</span></span><br><span class="line"><span class="string">Path=$HOME/Games/EarthSiege2/Engine</span></span><br><span class="line"><span class="string">Icon=applications-games</span></span><br><span class="line"><span class="string">Terminal=false</span></span><br><span class="line"><span class="string">Type=Application</span></span><br><span class="line"><span class="string">Categories=Game;</span></span><br><span class="line"><span class="string">DESKTOP</span></span><br><span class="line"></span><br><span class="line">chmod +x ~/Desktop/EarthSiege2.desktop</span><br></pre></td></tr></table></figure>
+
+<p>This keeps the workaround specific to EarthSiege 2. It does not change the Mesa settings for Morrowind or any other application. Double-click the <strong>EarthSiege 2</strong> icon to launch the engine; choose to execute the launcher if prompted.</p>
+<p>If the computer uses a separate account for the kids, make sure the engine and game data are accessible from that account and create the shortcut with the appropriate paths there as well.</p>
+<h2 id="The-result"><a href="#The-result" class="headerlink" title="The result"></a>The result</h2><p>I successfully compiled and ran the engine natively on ARM64, installed the game, and played missions. Before the graphics fix, the game was borderline unplayable after underclocking the Pi. With the final two environment variables, the GPU utilization monitor showed substantial activity. We then sat down in front of the Pi and played EarthSiege 2 on its connected monitor. It ran flawlessly in our testing, with smooth gameplay.</p>
+<p>The result is especially interesting given that my Pi was still underclocked. I had initially worried that the Pi’s raw horsepower just wasn’t enough, but software and graphics compatibility were much bigger issues. I plan to test it further at stock clocks once the new power supply and active cooler are installed.</p>
+<p>There’s still a caveat: the OpenGL version override is not a guarantee that every mission or rendering feature will work correctly. But the ability to run this game on the Pi without Wine, x86 emulation or changes to the engine’s source is a satisfying result, and it makes me interested in trying other native engine reimplementations.</p>
+<h2 id="Other-articles-in-this-series"><a href="#Other-articles-in-this-series" class="headerlink" title="Other articles in this series"></a>Other articles in this series</h2><ul>
+<li><a href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/">Running Morrowind on a Raspberry Pi 5 with OpenMW</a></li>
+<li><a href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/">Diagnosing GPU acceleration problems on a Raspberry Pi</a></li>
+</ul>
+<h2 id="References"><a href="#References" class="headerlink" title="References"></a>References</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/kevinfoley/Herculan">HERCULAN project, installer documentation and source</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/ImGuiNET/ImGui.NET-nativebuild/tree/v1.90.8">ImGui.NET native build v1.90.8</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/core/install/linux-scripted-manual">Microsoft’s .NET installation script documentation</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.mesa3d.org/envvars.html">Mesa environment variables, including the GL/GLSL version overrides</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.raspberrypi.com/documentation/computers/getting-started.html">Raspberry Pi documentation: power supplies and getting started</a></li>
+</ul>
+
+
+			<h2>Did you enjoy my post?</h2>
+			<p>I'm really excited about the work that I'm doing here. If you enjoyed my post and my work, please <a target="_blank" rel="noopener" href="https://ko-fi.com/camhenlin">consider tipping me with a coffee</a>. I appreciate you taking the time to read my post!</p>
+
+			<div class="article-footer-copyright" style="display: none;">
+© 2020 cameron henlin's Blog
+</div>
+
+			</div>
+
+			
+			<span id="/2026/12/29/Running-EarthSiege-2-on-a-Raspberry-Pi-5-with-HERCULAN/" class="leancloud-visitors view" data-flag-title="Running EarthSiege 2 on a Raspberry Pi 5 with HERCULAN">
+				<em class="post-meta-item-text"> Page View </em> <i class="leancloud-visitors-count"></i>
+			</span>
+			
+		</div>
+		<div>
+		<center>
+
+		<div class="pagination">
+
+    
+    
+    <a href="/2026/12/29/Diagnosing-GPU-acceleration-problems-on-a-Raspberry-Pi/" type="button" class="btn btn-default"><i
+                class="fa fa-arrow-circle-o-left"></i> Prev</a>
+    
+
+    <a href="/" type="button" class="btn btn-default"><i class="fa fa-home"></i>Home</a>
+    
+    <a href="/2026/12/29/Running-Morrowind-on-a-Raspberry-Pi-5-with-OpenMW/" type="button" class="btn btn-default ">Next<i
+                class="fa fa-arrow-circle-o-right"></i></a>
+    
+
+    
+</div>
+
+
+		</center>
+		</div>
+
+		<!-- comment -->
+		
+<section id="comment">
+    <h2 class="title">Comments</h2>
+    <div id="disqus_thread" class="ds-thread">
+        <script type="text/javascript">
+            /**
+             * RECOMMENDED CONFIGURATION VARIABLES: EDIT AND UNCOMMENT THE SECTION BELOW TO INSERT DYNAMIC VALUES FROM YOUR PLATFORM OR CMS.
+             * LEARN WHY DEFINING THESE VARIABLES IS IMPORTANT: https://disqus.com/admin/universalcode/#configuration-variables
+             */
+                /*
+                 var disqus_config = function () {
+                 this.page.url = PAGE_URL; // Replace PAGE_URL with your page's canonical URL variable
+                 this.page.identifier = PAGE_IDENTIFIER; // Replace PAGE_IDENTIFIER with your page's unique identifier variable
+                 };
+                 */
+            (function() { // DON'T EDIT BELOW THIS LINE
+                var d = document, s = d.createElement('script');
+
+                s.src = '//henlin-net.disqus.com/embed.js';
+
+                s.setAttribute('data-timestamp', +new Date());
+                (d.head || d.body).appendChild(s);
+            })();
+        </script>
+        <noscript>Please enable JavaScript to view the <a target="_blank" rel="noopener" href="//disqus.com/?ref_noscript">comments powered by
+                Disqus.</a></noscript>
+    </div>
+</section>
+
+	</div> <!-- col-md-9/col-md-12 -->
+
+
+	
+	<div id="side_meta">
+		<div class="col-md-3" id="post_meta"> 
+
+	<!-- date -->
+	
+	<div class="meta-widget">
+	<i class="fa fa-clock-o"></i>
+	2026-12-29 
+	</div>
+	
+
+	<!-- categories -->
+    
+
+	<!-- tags -->
+	
+	<div class="meta-widget">
+	<a data-toggle="collapse" data-target="#tags"><i class="fa fa-tags"></i></a>		  
+    <ul id="tags" class="tag_box list-unstyled collapse in">	  
+	    
+  <li><a href="/tags/retro/">retro<span>14</span></a></li> <li><a href="/tags/raspberry-pi/">raspberry-pi<span>3</span></a></li> <li><a href="/tags/linux/">linux<span>3</span></a></li> <li><a href="/tags/games/">games<span>3</span></a></li> <li><a href="/tags/earthsiege/">earthsiege<span>1</span></a></li> <li><a href="/tags/herculan/">herculan<span>1</span></a></li>
+    </ul>
+	</div>
+		
+
+	<!-- toc -->
+	<div class="meta-widget">
+	
+	</div>
+	
+    <hr>
+	
+</div><!-- col-md-3 -->
+
+
+
+	</div>
+
+	
+
+</div><!-- row -->
+
+
+<script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
+<script>
+kofiWidgetOverlay.draw('camhenlin', {
+	'type': 'floating-chat',
+	'floating-chat.donateButton.text': 'Support Me',
+	'floating-chat.donateButton.background-color': '#000',
+	'floating-chat.donateButton.text-color': '#fff'
+});
+</script>
+<style>
+	.donateButton {
+		border: 2px #fff solid !important;
+	}
+</style>
+<!--
+<script type="text/javascript">
+var disqus_shortname = 'henlin-net';
+(function(){
+  var dsq = document.createElement('script');
+  dsq.type = 'text/javascript';
+  dsq.async = true;
+  dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+  (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+}());
+</script>
+
+ -->
+
+
+
+	</div>
+  </div>
+  <div class="container-narrow">
+  <footer> <p>
+  
+  &copy; 2026 cameron henlin's Blog
+  
+</p>
+ </footer>
+</div> <!-- container-narrow -->
+  
+
+
+  
+<a id="gotop" href="#">
+  <span>⬆︎top</span>
+</a>
+
+<script src="/js/jquery.imagesloaded.min.js"></script>
+<script src="/js/gallery.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/search.js"></script>
+
+
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.css" media="screen" type="text/css">
+<script src="/fancybox/jquery.fancybox.pack.js"></script>
+<script type="text/javascript">
+(function($){
+  $('.fancybox').fancybox();
+})(jQuery);
+</script>
+
+
+
+
+</body>
+   </html>
